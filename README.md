@@ -32,7 +32,7 @@ The Home page provides navigation to the four analytical views.
 
 The KPI cards summarize $10.83M in sales, 125,226 orders, $86.46 average order value, 100,000 registered users and 29,120 products. Revenue is the sum of line sale prices; dividing it by the order count gives the displayed average order value.
 
-- **Revenue Trend** now plots year-month revenue, rising from about $2,125 in January 2019 to $797,741 in January 2024. **Orders Trend** still groups order counts by calendar month across years, so the two charts use different time groupings.
+- **Revenue Trend** plots year-month revenue, rising from about $2,125 in January 2019 to $797,741 in January 2024. **Orders Trend** now groups orders by year and month. January 2024 is a partial final year in the snapshot.
 - **Top 10 States** compares revenue across the displayed regions. Guangdong has the tallest bar, followed by England and California. The labels include provinces and broader regions, so the ranking is best read as a regional comparison.
 
 ### Sales
@@ -53,7 +53,7 @@ The KPI cards summarize $10.83M in sales, 125,226 orders, $86.46 average order v
 - **Customers by Age** shows the 56+ group as the largest. This group spans more ages than the other bands, which helps explain its larger count.
 - **Top 10 States by Customers** puts Guangdong ahead of England and California. Regional customer counts can be compared with regional revenue to identify differences in spending per customer.
 - **Top 10 Customers by Revenue** now ranks individual user IDs by summed order-line sales and labels each bar with the full name and ID. Mark Baker (81262) leads at $1,738.97. This chart is a snapshot of the full CSV dataset and does not respond to slicers; rebuild the ranking when the data changes.
-- **Average Order Value by Age Group** ranges from $85.87 for ages 46–55 to $86.81 for ages 26–35. The difference is under $1. The narrow chart scale makes these differences look larger.
+- **Average Order Value by Age Group** ranges from $85.87 for ages 46–55 to $86.81 for ages 26–35. The difference is under $1. The chart starts at zero to show the small size of these differences.
 
 ### Website Analytics
 
@@ -63,7 +63,7 @@ The events table contains 681,759 distinct sessions and 80,045 distinct users. D
 
 - **Traffic Source** shows Email leading with 1,091,988 events (about 45%), followed by Adwords with 731,144 (about 30%). Organic contributes 122,059 (about 5%). These are event counts, so they measure activity volume.
 - **Browser Usage** shows Chrome with 1,218,687 events, about half of all events. Firefox and Safari each contribute roughly 20%.
-- **Events Trend** compares activity by calendar month across years. Filter to one year to inspect the pattern within that year.
+- **Events Trend** groups activity by year and month, so each period appears separately.
 - **Event Types Distribution** shows 845,607 product events, 595,994 cart events and 181,759 purchase events. The counts describe event volume and cannot alone establish a session conversion rate.
 - **Traffic Source × Event Type** compares the mix of activity by channel. Email has the highest event volume across several steps. Compare distinct sessions with purchases by source to assess conversion.
 
@@ -73,18 +73,53 @@ The events table contains 681,759 distinct sessions and 80,045 distinct users. D
 2. Compare distribution-center revenue with shipment volume, costs and delivery times before changing capacity.
 3. Avoid relying on age alone for basket-value targeting. Test offers by category and region, then compare results.
 4. Measure purchase sessions, acquisition costs and revenue by traffic source before reallocating marketing spend.
-5. Keep visitor counts distinct by user ID and customer rankings at the individual level. Consider a zero baseline for the AOV chart and year-month axes for other trends.
+5. Keep visitor counts distinct by user ID and customer rankings at the individual level. Keep year-month axes for trends and monitor the AOV chart on its zero baseline.
 6. Validate the forecast on held-out months and update its bounds as new actuals arrive.
 
 ## Model notes
 
-The Power Pivot table is named `order_item`. The `Revenue` measure sums `order_item[sale_price]`. The monthly trend uses `Revenue by Order Date` to pass the order-date filter to order items. The `Visitors` measure counts distinct nonblank `events[user_id]` values.
+The Power Pivot table is named `order_item`. The `Revenue` measure sums `order_item[sale_price]`. The monthly trend uses `Revenue by Order Date` to pass the order-date filter to order items. The `Visitors` measure counts distinct nonblank `events[user_id]` values. Average sessions per user counts distinct sessions with a nonblank user ID and divides by Visitors.
 
 ## Open the project
 
 [analysis.xlsx](analysis.xlsx) and the CSV files use Git LFS. Install Git LFS, clone the repository and run `git lfs pull` if needed. Open the workbook in Excel for Windows with Power Pivot support. To refresh queries, point their source paths to the local CSV files.
 
+## Power Pivot model
+
+![Power Pivot Diagram View](<Power Pivot Diagram.png>)
+
+The following measures are stored in the workbook. The legacy Unique Visitors measure now points to Visitors. T_Events counts event rows.
+
+`dax
+T_orders := DISTINCTCOUNT([order_id])
+AOV := DIVIDE([T_Revenue],[T_orders])
+T_users := DISTINCTCOUNT(users[id])
+T_products := DISTINCTCOUNT(products[id])
+T_Revenue := SUM(orders[sale_price])
+TRevenue := SUM(orders[sale_price])
+T_sessions := DISTINCTCOUNT(events[session_id])
+Unique Visitors := [Visitors]
+T_Events := COUNT(events[id])
+Avg Sessions per User := DIVIDE(CALCULATE(DISTINCTCOUNT(events[session_id]), NOT ISBLANK(events[user_id])), [Visitors])
+Revenue := SUM(order_item[sale_price])
+Visitors := CALCULATE(DISTINCTCOUNT(events[user_id]), NOT ISBLANK(events[user_id]))
+Revenue by Order Date := CALCULATE([Revenue], TREATAS(VALUES(orders[order_id]), order_item[order_id]))
+``n
 ## Author
 
 **Mohamed Mahfouz** · Data Analyst · [GitHub](https://github.com/mohamedmahfouz604) · [LinkedIn](https://www.linkedin.com/in/mohamed-mahfouz-434283357)
 
+
+## Slicer verification
+
+Each slicer was tested separately with its first available item, then cleared. The check compared chart series and dashboard card text against the unfiltered view. A changed chart means its series changed in that test.
+
+| Slicer | Observed changes |
+| --- | --- |
+| Department (Men) | Overview regions and orders trend |
+| Order month (Jan) | Sales brands, gender, distribution centers and categories |
+| Order year (2019) | Sales brands, gender, distribution centers and categories |
+| Event year (2019) | Website traffic, browser, event types, event trend, source by type and Registered Visitors |
+| Event state (Acre) | Website traffic, browser, event types, event trend, source by type and Registered Visitors |
+
+Other tested views and cards did not change in these checks. The slicers use different model fields and have different connections. The revenue trend uses its own monthly helper range, the forecast is a saved forecast series, and the customer ranking is an all-years snapshot. Review these dependencies before using the dashboard for cross-page comparisons. The sessions, events and average-sessions cards did not visibly change in the event slicer tests.
