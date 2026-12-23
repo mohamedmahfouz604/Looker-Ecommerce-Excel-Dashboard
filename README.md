@@ -90,7 +90,7 @@ The Power Pivot table is named `order_item`. The `Revenue` measure sums `order_i
 
 The following measures are stored in the workbook. The legacy Unique Visitors measure now points to Visitors. T_Events counts event rows.
 
-`dax
+```dax
 T_orders := DISTINCTCOUNT([order_id])
 AOV := DIVIDE([T_Revenue],[T_orders])
 T_users := DISTINCTCOUNT(users[id])
@@ -104,7 +104,8 @@ Avg Sessions per User := DIVIDE(CALCULATE(DISTINCTCOUNT(events[session_id]), NOT
 Revenue := SUM(order_item[sale_price])
 Visitors := CALCULATE(DISTINCTCOUNT(events[user_id]), NOT ISBLANK(events[user_id]))
 Revenue by Order Date := CALCULATE([Revenue], TREATAS(VALUES(orders[order_id]), order_item[order_id]))
-``n
+```
+
 ## Author
 
 **Mohamed Mahfouz** · Data Analyst · [GitHub](https://github.com/mohamedmahfouz604) · [LinkedIn](https://www.linkedin.com/in/mohamed-mahfouz-434283357)
@@ -123,3 +124,4 @@ Each slicer was tested separately with its first available item, then cleared. T
 | Event state (Acre) | Website traffic, browser, event types, event trend, source by type and Registered Visitors |
 
 Other tested views and cards did not change in these checks. The slicers use different model fields and have different connections. The revenue trend uses its own monthly helper range, the forecast is a saved forecast series, and the customer ranking is an all-years snapshot. Review these dependencies before using the dashboard for cross-page comparisons. The sessions, events and average-sessions cards did not visibly change in the event slicer tests.
+
