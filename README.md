@@ -16,7 +16,7 @@ The source is the synthetic [theLook E-commerce dataset](https://console.cloud.g
 | [distribution_centers.csv](data/distribution_centers.csv) | 10 | Distribution center names and coordinates |
 | [events.csv](data/events.csv) | 2,431,963 | Website events, session IDs, timestamps, traffic sources, browsers and event types |
 
-The snapshot was checked against the workbook. The sum of order-line sale prices is $10,827,118.91, matching the Overview card. The order, user, product, session and event counts also match the corresponding workbook indicators. The source column named `browser` is spelled `browser` in the source schema and `browser` should be checked against the CSV header when importing.
+The snapshot was checked against the workbook. The sum of order-line sale prices is $10,827,118.91, matching the Overview card. The order, user, product, session and event counts also match the corresponding workbook indicators.
 
 ## Dashboard report
 
@@ -32,7 +32,7 @@ The Home page provides navigation to the four analytical views.
 
 The KPI cards summarize $10.83M in sales, 125,226 orders, $86.46 average order value, 100,000 registered users and 29,120 products. Revenue is the sum of line sale prices; dividing it by the order count gives the displayed average order value.
 
-- **Revenue Trend and Orders Trend** compare monthly patterns. The overview plots months across years, so use the year slicer to compare months within a single year. The separate forecast series shows monthly revenue rising from about $2,125 in January 2019 to $797,741 in January 2024.
+- **Revenue Trend** now plots year-month revenue, rising from about $2,125 in January 2019 to $797,741 in January 2024. **Orders Trend** still groups order counts by calendar month across years, so the two charts use different time groupings.
 - **Top 10 States** compares revenue across the displayed regions. Guangdong has the tallest bar, followed by England and California. The labels include provinces and broader regions, so the ranking is best read as a regional comparison.
 
 ### Sales
@@ -52,18 +52,18 @@ The KPI cards summarize $10.83M in sales, 125,226 orders, $86.46 average order v
 - **Customers by Gender** shows an approximately 50/50 split.
 - **Customers by Age** shows the 56+ group as the largest. This group spans more ages than the other bands, which helps explain its larger count.
 - **Top 10 States by Customers** puts Guangdong ahead of England and California. Regional customer counts can be compared with regional revenue to identify differences in spending per customer.
-- **Top 10 Customers by Revenue** displays first-name labels. Multiple people can share a name, so the bars should be interpreted as grouped labels until the ranking is rebuilt using user IDs.
+- **Top 10 Customers by Revenue** now ranks individual user IDs by summed order-line sales and labels each bar with the full name and ID. Mark Baker (81262) leads at $1,738.97. This chart is a snapshot of the full CSV dataset and does not respond to slicers; rebuild the ranking when the data changes.
 - **Average Order Value by Age Group** ranges from $85.87 for ages 46–55 to $86.81 for ages 26–35. The difference is under $1. The narrow chart scale makes these differences look larger.
 
 ### Website Analytics
 
 ![Website](Website.png)
 
-The events table contains 681,759 distinct sessions and 80,045 distinct users. Dividing sessions by users gives approximately 8.52 sessions per user. The dashboard's Unique Visitors card currently repeats the 2,431,963 event count.
+The events table contains 681,759 distinct sessions and 80,045 distinct users. Dividing sessions by users gives approximately 8.52 sessions per user. The Registered Visitors card counts distinct nonblank event user IDs and displays 80,045. Total Events remains 2,431,963.
 
 - **Traffic Source** shows Email leading with 1,091,988 events (about 45%), followed by Adwords with 731,144 (about 30%). Organic contributes 122,059 (about 5%). These are event counts, so they measure activity volume.
 - **Browser Usage** shows Chrome with 1,218,687 events, about half of all events. Firefox and Safari each contribute roughly 20%.
-- **Events Trend** compares activity by calendar month. Filter to one year to inspect the pattern within that year.
+- **Events Trend** compares activity by calendar month across years. Filter to one year to inspect the pattern within that year.
 - **Event Types Distribution** shows 845,607 product events, 595,994 cart events and 181,759 purchase events. The counts describe event volume and cannot alone establish a session conversion rate.
 - **Traffic Source × Event Type** compares the mix of activity by channel. Email has the highest event volume across several steps. Compare distinct sessions with purchases by source to assess conversion.
 
@@ -73,8 +73,12 @@ The events table contains 681,759 distinct sessions and 80,045 distinct users. D
 2. Compare distribution-center revenue with shipment volume, costs and delivery times before changing capacity.
 3. Avoid relying on age alone for basket-value targeting. Test offers by category and region, then compare results.
 4. Measure purchase sessions, acquisition costs and revenue by traffic source before reallocating marketing spend.
-5. Correct the visitor measure to count distinct user IDs and rank customers by ID. Use year-month axes and a zero baseline for the AOV chart.
+5. Keep visitor counts distinct by user ID and customer rankings at the individual level. Consider a zero baseline for the AOV chart and year-month axes for other trends.
 6. Validate the forecast on held-out months and update its bounds as new actuals arrive.
+
+## Model notes
+
+The Power Pivot table is named `order_item`. The `Revenue` measure sums `order_item[sale_price]`. The monthly trend uses `Revenue by Order Date` to pass the order-date filter to order items. The `Visitors` measure counts distinct nonblank `events[user_id]` values.
 
 ## Open the project
 
@@ -83,3 +87,4 @@ The events table contains 681,759 distinct sessions and 80,045 distinct users. D
 ## Author
 
 **Mohamed Mahfouz** · Data Analyst · [GitHub](https://github.com/mohamedmahfouz604) · [LinkedIn](https://www.linkedin.com/in/mohamed-mahfouz-434283357)
+
